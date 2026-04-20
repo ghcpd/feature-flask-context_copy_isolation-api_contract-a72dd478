@@ -438,20 +438,23 @@ class AppContext:
         return time.monotonic() - self._pushed_at
 
     def copy(self) -> te.Self:
-        """Create a new context with the same request as this context. The
-        session is not shared; it will be reloaded when the new context is
-        pushed to avoid race conditions in concurrent tasks. See
-        :func:`.copy_current_request_context`.
+        """Create a new context with the same request and session as this
+        context. This can be used to move a request context to a different
+        greenlet. Because the actual request object is the same this cannot
+        be used to move a request context to a different thread unless access
+        to the request object is locked.
 
-        .. versionchanged:: 3.2
-            The session is no longer shared between original and copy. Each
-            copy reloads the session independently for thread safety.
+        .. versionchanged:: 1.1
+            The current session object is used instead of reloading the
+            original data. This prevents ``flask.session`` pointing to an
+            out-of-date object.
 
         .. versionadded:: 0.10
         """
         return self.__class__(
             self.app,
             request=self._request,
+            session=self._session,
         )
 
     @property

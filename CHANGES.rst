@@ -26,6 +26,9 @@ Unreleased
     such as HTMX. :issue:`5895`
 -   ``provide_automatic_options=True`` can be used to enable it for a view when
     it's disabled in config. Previously, only disabling worked. :issue:`5916`
+-   ``RequestContext.copy`` preserves the current session data in copied
+    request contexts, so background tasks created with
+    ``copy_current_request_context`` can still see in-request session updates.
 
 
 Version 3.1.3

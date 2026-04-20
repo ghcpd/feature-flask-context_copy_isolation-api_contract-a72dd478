@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextvars
 import time
 import typing as t
+from copy import copy as copy_obj
 from functools import update_wrapper
 from types import TracebackType
 
@@ -438,20 +439,27 @@ class AppContext:
         return time.monotonic() - self._pushed_at
 
     def copy(self) -> te.Self:
-        """Create a new context with the same request as this context. The
-        session is not shared; it will be reloaded when the new context is
-        pushed to avoid race conditions in concurrent tasks. See
-        :func:`.copy_current_request_context`.
+        """Create a new context with the same request as this context. If the
+        session has already been loaded, the copy gets a snapshot of its current
+        data. Otherwise, the session is loaded when first accessed or when the
+        copied context is pushed. See :func:`.copy_current_request_context`.
 
         .. versionchanged:: 3.2
-            The session is no longer shared between original and copy. Each
-            copy reloads the session independently for thread safety.
+            The current session data is copied so the request context copy sees
+            in-memory updates made during the request, while keeping the
+            session objects isolated between concurrent tasks.
 
         .. versionadded:: 0.10
         """
+        session = self._session
+
+        if session is not None:
+            session = copy_obj(session)
+
         return self.__class__(
             self.app,
             request=self._request,
+            session=session,
         )
 
     @property

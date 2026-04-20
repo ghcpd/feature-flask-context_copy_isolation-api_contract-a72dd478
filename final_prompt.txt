@@ -1,0 +1,68 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo  (read & edit files here)
+- Docker container: bugbash-97e7168e  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest Flask development version, I'm running into a problem with background tasks losing their session data.
+
+I have a setup where a user logs in, and during a request I spawn a background greenlet/thread using `copy_current_request_context` to do some async processing. The background task needs to read session data that was set earlier in the request — things like user preferences and auth tokens.
+
+This was working perfectly fine on my previous Flask version. After pulling the latest update, the background task can no longer see any of the session values. The session appears to be completely empty when accessed from inside the copied context, even though I verified that the data IS in the session right before spawning the task.
+
+Here's roughly what my code looks like:
+
+```python
+@app.route('/process')
+def process():
+    session['user_id'] = current_user.id
+    session['preferences'] = load_prefs()
+    
+    @copy_current_request_context
+    def background_work():
+        # This used to work, now session is empty here
+        user_id = session.get('user_id')  # Returns None!
+        ...
+    
+    executor.submit(background_work)
+    return 'Processing started'
+```
+
+The session data is definitely there in the main request — I can print it right before the decorator and see all the values. But inside the background function, `session` is an empty dict.
+
+I'm running Python 3.12 on Ubuntu 22.04. I'm using the default cookie-based sessions with a secret key configured. I haven't changed any session configuration recently.
+
+I'm wondering if maybe there was a change to how cookies are serialized or if there's some new security setting that prevents sessions from being shared across threads? Or maybe something changed with the context variable handling in newer Python versions?
+
+This is a pretty critical issue for us since we rely heavily on this pattern for offloading work from request handlers. Any workaround suggestions would also be appreciated.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-97e7168e bash -c "cd /repo && pip install -e '.[async]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-97e7168e bash -c "cd /repo && python3 -m pytest tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying_api -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-97e7168e bash -c "cd /repo && python3 -m pytest tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying_api -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

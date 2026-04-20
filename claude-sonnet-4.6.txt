@@ -1,0 +1,1032 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `4a83f249-5df9-47fb-9822-0ae754dda41d`  
+> - **Started:** 4/20/2026, 7:02:10 AM  
+> - **Duration:** 1m 44s  
+> - **Exported:** 4/20/2026, 7:03:54 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_a9f64d15.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_a9f64d15.txt.**
+
+/tmp/prompt_a9f64d15.txt
+
+<details>
+<summary>69 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo  (read & edit files here)
+8. - Docker container: bugbash-97e7168e  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest Flask development version, I'm running into a problem with background tasks losing their session data.
+12. 
+13. I have a setup where a user logs in, and during a request I spawn a background greenlet/thread using `copy_current_request_context` to do some async processing. The background task needs to read session data that was set earlier in the request — things like user preferences and auth tokens.
+14. 
+15. This was working perfectly fine on my previous Flask version. After pulling the latest update, the background task can no longer see any of the session values. The session appears to be completely empty when accessed from inside the copied context, even though I verified that the data IS in the session right before spawning the task.
+16. 
+17. Here's roughly what my code looks like:
+18. 
+19. ```python
+20. @app.route('/process')
+21. def process():
+22.     session['user_id'] = current_user.id
+23.     session['preferences'] = load_prefs()
+24.     
+25.     @copy_current_request_context
+26.     def background_work():
+27.         # This used to work, now session is empty here
+28.         user_id = session.get('user_id')  # Returns None!
+29.         ...
+30.     
+31.     executor.submit(background_work)
+32.     return 'Processing started'
+33. ```
+34. 
+35. The session data is definitely there in the main request — I can print it right before the decorator and see all the values. But inside the background function, `session` is an empty dict.
+36. 
+37. I'm running Python 3.12 on Ubuntu 22.04. I'm using the default cookie-based sessions with a secret key configured. I haven't changed any session configuration recently.
+38. 
+39. I'm wondering if maybe there was a change to how cookies are serialized or if there's some new security setting that prevents sessions from being shared across threads? Or maybe something changed with the context variable handling in newer Python versions?
+40. 
+41. This is a pretty critical issue for us since we rely heavily on this pattern for offloading work from request handlers. Any workaround suggestions would also be appreciated.
+42. 
+43. ## Setup (if needed)
+44. ```bash
+45. docker exec bugbash-97e7168e bash -c "cd /repo && pip install -e '.[async]'"
+46. ```
+47. 
+48. ## Testing
+49. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo are immediately visible
+50. in the container. No sync step is needed.
+51. ```bash
+52. docker exec bugbash-97e7168e bash -c "cd /repo && python3 -m pytest tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying_api -xvs"
+53. ```
+54. 
+55. ## Workflow
+56. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo.
+57.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+58. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+59. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo.
+60. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+61.    docker exec bugbash-97e7168e bash -c "cd /repo && python3 -m pytest tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying_api -xvs"
+62. 5. **Iterate** until all tests pass.
+63. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo && git diff` to output the final patch.
+64. 
+65. IMPORTANT:
+66. - Only modify files necessary to fix the bug.
+67. - Do NOT refactor or change unrelated code.
+68. - Ensure ALL existing tests still pass.
+69.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src
+
+```
+flask
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask
+
+<details>
+<summary>21 lines</summary>
+
+```
+__init__.py
+__main__.py
+app.py
+blueprints.py
+cli.py
+config.py
+ctx.py
+debughelpers.py
+globals.py
+helpers.py
+json
+logging.py
+py.typed
+sansio
+sessions.py
+signals.py
+templating.py
+testing.py
+typing.py
+views.py
+wrappers.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py
+
+```
+File too large to read at once (20.2 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/globals.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/globals.py
+
+<details>
+<summary>78 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import typing as t
+4. from contextvars import ContextVar
+5. 
+6. from werkzeug.local import LocalProxy
+7. 
+8. if t.TYPE_CHECKING:  # pragma: no cover
+9.     from .app import Flask
+10.     from .ctx import _AppCtxGlobals
+11.     from .ctx import AppContext
+12.     from .sessions import SessionMixin
+13.     from .wrappers import Request
+14. 
+15.     T = t.TypeVar("T", covariant=True)
+16. 
+17.     class ProxyMixin(t.Protocol[T]):
+18.         def _get_current_object(self) -> T: ...
+19. 
+20.     # These subclasses inform type checkers that the proxy objects look like the
+21.     # proxied type along with the _get_current_object method.
+22.     class FlaskProxy(ProxyMixin[Flask], Flask): ...
+23. 
+24.     class AppContextProxy(ProxyMixin[AppContext], AppContext): ...
+25. 
+26.     class _AppCtxGlobalsProxy(ProxyMixin[_AppCtxGlobals], _AppCtxGlobals): ...
+27. 
+28.     class RequestProxy(ProxyMixin[Request], Request): ...
+29. 
+30.     class SessionMixinProxy(ProxyMixin[SessionMixin], SessionMixin): ...
+31. 
+32. 
+33. _no_app_msg = """\
+34. Working outside of application context.
+35. 
+36. Attempted to use functionality that expected a current application to be set. To
+37. solve this, set up an app context using 'with app.app_context()'. See the
+38. documentation on app context for more information.\
+39. """
+40. _cv_app: ContextVar[AppContext] = ContextVar("flask.app_ctx")
+41. app_ctx: AppContextProxy = LocalProxy(  # type: ignore[assignment]
+42.     _cv_app, unbound_message=_no_app_msg
+43. )
+44. current_app: FlaskProxy = LocalProxy(  # type: ignore[assignment]
+45.     _cv_app, "app", unbound_message=_no_app_msg
+46. )
+47. g: _AppCtxGlobalsProxy = LocalProxy(  # type: ignore[assignment]
+48.     _cv_app, "g", unbound_message=_no_app_msg
+49. )
+50. 
+51. _no_req_msg = """\
+52. Working outside of request context.
+53. 
+54. Attempted to use functionality that expected an active HTTP request. See the
+55. documentation on request context for more information.\
+56. """
+57. request: RequestProxy = LocalProxy(  # type: ignore[assignment]
+58.     _cv_app, "request", unbound_message=_no_req_msg
+59. )
+60. session: SessionMixinProxy = LocalProxy(  # type: ignore[assignment]
+61.     _cv_app, "session", unbound_message=_no_req_msg
+62. )
+63. 
+64. 
+65. def __getattr__(name: str) -> t.Any:
+66.     import warnings
+67. 
+68.     if name == "request_ctx":
+69.         warnings.warn(
+70.             "'request_ctx' has merged with 'app_ctx', and will be removed"
+71.             " in Flask 4.0. Use 'app_ctx' instead.",
+72.             DeprecationWarning,
+73.             stacklevel=2,
+74.         )
+75.         return app_ctx
+76. 
+77.     raise AttributeError(name)
+78.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py (lines 1-80)
+
+<details>
+<summary>80 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import contextvars
+4. import time
+5. import typing as t
+6. from functools import update_wrapper
+7. from types import TracebackType
+8. 
+9. from werkzeug.exceptions import HTTPException
+10. from werkzeug.routing import MapAdapter
+11. 
+12. from . import typing as ft
+13. from .globals import _cv_app
+14. from .helpers import _CollectErrors
+15. from .signals import appcontext_popped
+16. from .signals import appcontext_pushed
+17. 
+18. if t.TYPE_CHECKING:
+19.     import typing_extensions as te
+20.     from _typeshed.wsgi import WSGIEnvironment
+21. 
+22.     from .app import Flask
+23.     from .sessions import SessionMixin
+24.     from .wrappers import Request
+25. 
+26. 
+27. # a singleton sentinel value for parameter defaults
+28. _sentinel = object()
+29. 
+30. 
+31. class _AppCtxGlobals:
+32.     """A plain object. Used as a namespace for storing data during an
+33.     application context.
+34. 
+35.     Creating an app context automatically creates this object, which is
+36.     made available as the :data:`.g` proxy.
+37. 
+38.     .. describe:: 'key' in g
+39. 
+40.         Check whether an attribute is present.
+41. 
+42.         .. versionadded:: 0.10
+43. 
+44.     .. describe:: iter(g)
+45. 
+46.         Return an iterator over the attribute names.
+47. 
+48.         .. versionadded:: 0.10
+49. 
+50.     .. describe:: len(g)
+51. 
+52.         Return the number of stored attributes.
+53. 
+54.         .. versionadded:: 3.2
+55.     """
+56. 
+57.     # Define attr methods to let mypy know this is a namespace object
+58.     # that has arbitrary attributes.
+59. 
+60.     def __getattr__(self, name: str) -> t.Any:
+61.         try:
+62.             return self.__dict__[name]
+63.         except KeyError:
+64.             raise AttributeError(name) from None
+65. 
+66.     def __setattr__(self, name: str, value: t.Any) -> None:
+67.         self.__dict__[name] = value
+68. 
+69.     def __delattr__(self, name: str) -> None:
+70.         try:
+71.             del self.__dict__[name]
+72.         except KeyError:
+73.             raise AttributeError(name) from None
+74. 
+75.     def get(self, name: str, default: t.Any | None = None) -> t.Any:
+76.         """Get an attribute by name, or a default value. Like
+77.         :meth:`dict.get`.
+78. 
+79.         :param name: Name of attribute to get.
+80.         :param default: Value to return if the attribute is not present.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py (lines 80-300)
+
+<details>
+<summary>221 lines</summary>
+
+```
+80.         :param default: Value to return if the attribute is not present.
+81. 
+82.         .. versionadded:: 0.10
+83.         """
+84.         return self.__dict__.get(name, default)
+85. 
+86.     def pop(self, name: str, default: t.Any = _sentinel) -> t.Any:
+87.         """Get and remove an attribute by name. Like :meth:`dict.pop`.
+88. 
+89.         :param name: Name of attribute to pop.
+90.         :param default: Value to return if the attribute is not present,
+91.             instead of raising a ``KeyError``.
+92. 
+93.         .. versionadded:: 0.11
+94.         """
+95.         if default is _sentinel:
+96.             return self.__dict__.pop(name)
+97.         else:
+98.             return self.__dict__.pop(name, default)
+99. 
+100.     def setdefault(self, name: str, default: t.Any = None) -> t.Any:
+101.         """Get the value of an attribute if it is present, otherwise
+102.         set and return a default value. Like :meth:`dict.setdefault`.
+103. 
+104.         :param name: Name of attribute to get.
+105.         :param default: Value to set and return if the attribute is not
+106.             present.
+107. 
+108.         .. versionadded:: 0.11
+109.         """
+110.         return self.__dict__.setdefault(name, default)
+111. 
+112.     def __contains__(self, item: str) -> bool:
+113.         return item in self.__dict__
+114. 
+115.     def __iter__(self) -> t.Iterator[str]:
+116.         return iter(self.__dict__)
+117. 
+118.     def __len__(self) -> int:
+119.         """Return the number of stored attributes.
+120. 
+121.         .. versionadded:: 3.2
+122.         """
+123.         return len(self.__dict__)
+124. 
+125.     def __bool__(self) -> bool:
+126.         """Return ``True`` if any attributes have been stored, ``False``
+127.         otherwise. Consistent with the dict-like protocol where empty
+128.         containers are falsy.
+129. 
+130.         .. versionadded:: 3.2
+131.         """
+132.         return bool(self.__dict__)
+133. 
+134.     def keys(self) -> t.KeysView[str]:
+135.         """Return a view of stored attribute names. Like :meth:`dict.keys`.
+136. 
+137.         .. versionadded:: 3.2
+138.         """
+139.         return self.__dict__.keys()
+140. 
+141.     def values(self) -> t.ValuesView[t.Any]:
+142.         """Return a view of stored attribute values. Like :meth:`dict.values`.
+143. 
+144.         .. versionadded:: 3.2
+145.         """
+146.         return self.__dict__.values()
+147. 
+148.     def items(self) -> t.ItemsView[str, t.Any]:
+149.         """Return a view of stored attribute name-value pairs. Like
+150.         :meth:`dict.items`.
+151. 
+152.         .. versionadded:: 3.2
+153.         """
+154.         return self.__dict__.items()
+155. 
+156.     def update(
+157.         self,
+158.         mapping: t.Mapping[str, t.Any] | None = None,
+159.         /,
+160.         **kwargs: t.Any,
+161.     ) -> None:
+162.         """Update stored attributes from a mapping and/or keyword arguments.
+163.         Like :meth:`dict.update`.
+164. 
+165.         .. versionadded:: 3.2
+166.         """
+167.         if mapping is not None:
+168.             self.__dict__.update(mapping)
+169.         if kwargs:
+170.             self.__dict__.update(kwargs)
+171. 
+172.     def clear(self) -> None:
+173.         """Remove all stored attributes. Like :meth:`dict.clear`.
+174. 
+175.         .. versionadded:: 3.2
+176.         """
+177.         self.__dict__.clear()
+178. 
+179.     def __repr__(self) -> str:
+180.         ctx = _cv_app.get(None)
+181.         if ctx is not None:
+182.             return f"<flask.g of '{ctx.app.name}'>"
+183.         return object.__repr__(self)
+184. 
+185. 
+186. def after_this_request(
+187.     f: ft.AfterRequestCallable[t.Any],
+188. ) -> ft.AfterRequestCallable[t.Any]:
+189.     """Decorate a function to run after the current request. The behavior is the
+190.     same as :meth:`.Flask.after_request`, except it only applies to the current
+191.     request, rather than every request. Therefore, it must be used within a
+192.     request context, rather than during setup.
+193. 
+194.     .. code-block:: python
+195. 
+196.         @app.route("/")
+197.         def index():
+198.             @after_this_request
+199.             def add_header(response):
+200.                 response.headers["X-Foo"] = "Parachute"
+201.                 return response
+202. 
+203.             return "Hello, World!"
+204. 
+205.     .. versionadded:: 0.9
+206.     """
+207.     ctx = _cv_app.get(None)
+208. 
+209.     if ctx is None or not ctx.has_request:
+210.         raise RuntimeError(
+211.             "'after_this_request' can only be used when a request"
+212.             " context is active, such as in a view function."
+213.         )
+214. 
+215.     ctx._after_request_functions.append(f)
+216.     return f
+217. 
+218. 
+219. F = t.TypeVar("F", bound=t.Callable[..., t.Any])
+220. 
+221. 
+222. def copy_current_request_context(f: F) -> F:
+223.     """Decorate a function to run inside the current request context. This can
+224.     be used when starting a background task, otherwise it will not see the app
+225.     and request objects that were active in the parent.
+226. 
+227.     .. warning::
+228. 
+229.         Due to the following caveats, it is often safer (and simpler) to pass
+230.         the data you need when starting the task, rather than using this and
+231.         relying on the context objects.
+232. 
+233.     In order to avoid execution switching partially though reading data, either
+234.     read the request body (access ``form``, ``json``, ``data``, etc) before
+235.     starting the task, or use a lock. This can be an issue when using threading,
+236.     but shouldn't be an issue when using greenlet/gevent or asyncio.
+237. 
+238.     If the task will access ``session``, be sure to do so in the parent as well
+239.     so that the ``Vary: cookie`` header will be set. Modifying ``session`` in
+240.     the task should be avoided, as it may execute after the response cookie has
+241.     already been written.
+242. 
+243.     .. code-block:: python
+244. 
+245.         import gevent
+246.         from flask import copy_current_request_context
+247. 
+248.         @app.route('/')
+249.         def index():
+250.             @copy_current_request_context
+251.             def do_some_work():
+252.                 # do some work here, it can access flask.request or
+253.                 # flask.session like you would otherwise in the view function.
+254.                 ...
+255.             gevent.spawn(do_some_work)
+256.             return 'Regular response'
+257. 
+258.     .. versionadded:: 0.10
+259.     """
+260.     ctx = _cv_app.get(None)
+261. 
+262.     if ctx is None:
+263.         raise RuntimeError(
+264.             "'copy_current_request_context' can only be used when a"
+265.             " request context is active, such as in a view function."
+266.         )
+267. 
+268.     ctx = ctx.copy()
+269. 
+270.     def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
+271.         with ctx:
+272.             return ctx.app.ensure_sync(f)(*args, **kwargs)
+273. 
+274.     return update_wrapper(wrapper, f)  # type: ignore[return-value]
+275. 
+276. 
+277. def has_request_context() -> bool:
+278.     """Test if an app context is active and if it has request information.
+279. 
+280.     .. code-block:: python
+281. 
+282.         from flask import has_request_context, request
+283. 
+284.         if has_request_context():
+285.             remote_addr = request.remote_addr
+286. 
+287.     If a request context is active, the :data:`.request` and :data:`.session`
+288.     context proxies will available and ``True``, otherwise ``False``. You can
+289.     use that to test the data you use, rather than using this function.
+290. 
+291.     .. code-block:: python
+292. 
+293.         from flask import request
+294. 
+295.         if request:
+296.             remote_addr = request.remote_addr
+297. 
+298.     .. versionadded:: 0.7
+299.     """
+300.     return (ctx := _cv_app.get(None)) is not None and ctx.has_request
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py (lines 300-500)
+
+<details>
+<summary>201 lines</summary>
+
+```
+300.     return (ctx := _cv_app.get(None)) is not None and ctx.has_request
+301. 
+302. 
+303. def has_app_context() -> bool:
+304.     """Test if an app context is active. Unlike :func:`has_request_context`
+305.     this can be true outside a request, such as in a CLI command.
+306. 
+307.     .. code-block:: python
+308. 
+309.         from flask import has_app_context, g
+310. 
+311.         if has_app_context():
+312.             g.cached_data = ...
+313. 
+314.     If an app context is active, the :data:`.g` and :data:`.current_app` context
+315.     proxies will available and ``True``, otherwise ``False``. You can use that
+316.     to test the data you use, rather than using this function.
+317. 
+318.         from flask import g
+319. 
+320.         if g:
+321.             g.cached_data = ...
+322. 
+323.     .. versionadded:: 0.9
+324.     """
+325.     return _cv_app.get(None) is not None
+326. 
+327. 
+328. class AppContext:
+329.     """An app context contains information about an app, and about the request
+330.     when handling a request. A context is pushed at the beginning of each
+331.     request and CLI command, and popped at the end. The context is referred to
+332.     as a "request context" if it has request information, and an "app context"
+333.     if not.
+334. 
+335.     Do not use this class directly. Use :meth:`.Flask.app_context` to create an
+336.     app context if needed during setup, and :meth:`.Flask.test_request_context`
+337.     to create a request context if needed during tests.
+338. 
+339.     When the context is popped, it will evaluate all the teardown functions
+340.     registered with :meth:`~flask.Flask.teardown_request` (if handling a
+341.     request) then :meth:`.Flask.teardown_appcontext`.
+342. 
+343.     When using the interactive debugger, the context will be restored so
+344.     ``request`` is still accessible. Similarly, the test client can preserve the
+345.     context after the request ends. However, teardown functions may already have
+346.     closed some resources such as database connections, and will run again when
+347.     the restored context is popped.
+348. 
+349.     :param app: The application this context represents.
+350.     :param request: The request data this context represents.
+351.     :param session: The session data this context represents. If not given,
+352.         loaded from the request on first access.
+353. 
+354.     .. versionchanged:: 3.2
+355.         Merged with ``RequestContext``. The ``RequestContext`` alias will be
+356.         removed in Flask 4.0.
+357. 
+358.     .. versionchanged:: 3.2
+359.         A combined app and request context is pushed for every request and CLI
+360.         command, rather than trying to detect if an app context is already
+361.         pushed.
+362. 
+363.     .. versionchanged:: 3.2
+364.         The session is loaded the first time it is accessed, rather than when
+365.         the context is pushed.
+366.     """
+367. 
+368.     def __init__(
+369.         self,
+370.         app: Flask,
+371.         *,
+372.         request: Request | None = None,
+373.         session: SessionMixin | None = None,
+374.     ) -> None:
+375.         self.app = app
+376.         """The application represented by this context. Accessed through
+377.         :data:`.current_app`.
+378.         """
+379. 
+380.         self.g: _AppCtxGlobals = app.app_ctx_globals_class()
+381.         """The global data for this context. Accessed through :data:`.g`."""
+382. 
+383.         self.url_adapter: MapAdapter | None = None
+384.         """The URL adapter bound to the request, or the app if not in a request.
+385.         May be ``None`` if binding failed.
+386.         """
+387. 
+388.         self._request: Request | None = request
+389.         self._session: SessionMixin | None = session
+390.         self._flashes: list[tuple[str, str]] | None = None
+391.         self._after_request_functions: list[ft.AfterRequestCallable[t.Any]] = []
+392. 
+393.         try:
+394.             self.url_adapter = app.create_url_adapter(self._request)
+395.         except HTTPException as e:
+396.             if self._request is not None:
+397.                 self._request.routing_exception = e
+398. 
+399.         self._cv_token: contextvars.Token[AppContext] | None = None
+400.         """The previous state to restore when popping."""
+401. 
+402.         self._push_count: int = 0
+403.         """Track nested pushes of this context. Cleanup will only run once the
+404.         original push has been popped.
+405.         """
+406. 
+407.         self._pushed_at: float | None = None
+408.         """Monotonic timestamp when the context was first pushed. Used to
+409.         calculate request processing duration via :attr:`elapsed`.
+410.         """
+411. 
+412.     @classmethod
+413.     def from_environ(cls, app: Flask, environ: WSGIEnvironment, /) -> te.Self:
+414.         """Create an app context with request data from the given WSGI environ.
+415. 
+416.         :param app: The application this context represents.
+417.         :param environ: The request data this context represents.
+418.         """
+419.         request = app.request_class(environ)
+420.         request.json_module = app.json
+421.         return cls(app, request=request)
+422. 
+423.     @property
+424.     def has_request(self) -> bool:
+425.         """True if this context was created with request data."""
+426.         return self._request is not None
+427. 
+428.     @property
+429.     def elapsed(self) -> float | None:
+430.         """Elapsed time in seconds since this context was pushed, or ``None``
+431.         if the context has not been pushed yet. Uses a monotonic clock for
+432.         accurate measurement regardless of system clock changes.
+433. 
+434.         .. versionadded:: 3.2
+435.         """
+436.         if self._pushed_at is None:
+437.             return None
+438.         return time.monotonic() - self._pushed_at
+439. 
+440.     def copy(self) -> te.Self:
+441.         """Create a new context with the same request as this context. The
+442.         session is not shared; it will be reloaded when the new context is
+443.         pushed to avoid race conditions in concurrent tasks. See
+444.         :func:`.copy_current_request_context`.
+445. 
+446.         .. versionchanged:: 3.2
+447.             The session is no longer shared between original and copy. Each
+448.             copy reloads the session independently for thread safety.
+449. 
+450.         .. versionadded:: 0.10
+451.         """
+452.         return self.__class__(
+453.             self.app,
+454.             request=self._request,
+455.         )
+456. 
+457.     @property
+458.     def request(self) -> Request:
+459.         """The request object associated with this context. Accessed through
+460.         :data:`.request`. Only available in request contexts, otherwise raises
+461.         :exc:`RuntimeError`.
+462.         """
+463.         if self._request is None:
+464.             raise RuntimeError("There is no request in this context.")
+465. 
+466.         return self._request
+467. 
+468.     def _get_session(self) -> SessionMixin:
+469.         """Open the session if it is not already open for this request context."""
+470.         if self._request is None:
+471.             raise RuntimeError("There is no request in this context.")
+472. 
+473.         if self._session is None:
+474.             si = self.app.session_interface
+475.             self._session = si.open_session(self.app, self.request)
+476. 
+477.             if self._session is None:
+478.                 self._session = si.make_null_session(self.app)
+479. 
+480.         return self._session
+481. 
+482.     @property
+483.     def session(self) -> SessionMixin:
+484.         """The session object associated with this context. Accessed through
+485.         :data:`.session`. Only available in request contexts, otherwise raises
+486.         :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`.
+487.         """
+488.         session = self._get_session()
+489.         session.accessed = True
+490.         return session
+491. 
+492.     def match_request(self) -> None:
+493.         """Apply routing to the current request, storing either the matched
+494.         endpoint and args, or a routing exception.
+495.         """
+496.         try:
+497.             result = self.url_adapter.match(return_rule=True)  # type: ignore[union-attr]
+498.         except HTTPException as e:
+499.             self._request.routing_exception = e  # type: ignore[union-attr]
+500.         else:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py (lines 440-460)
+
+<details>
+<summary>21 lines</summary>
+
+```
+440.     def copy(self) -> te.Self:
+441.         """Create a new context with the same request as this context. The
+442.         session is not shared; it will be reloaded when the new context is
+443.         pushed to avoid race conditions in concurrent tasks. See
+444.         :func:`.copy_current_request_context`.
+445. 
+446.         .. versionchanged:: 3.2
+447.             The session is no longer shared between original and copy. Each
+448.             copy reloads the session independently for thread safety.
+449. 
+450.         .. versionadded:: 0.10
+451.         """
+452.         return self.__class__(
+453.             self.app,
+454.             request=self._request,
+455.         )
+456. 
+457.     @property
+458.     def request(self) -> Request:
+459.         """The request object associated with this context. Accessed through
+460.         :data:`.request`. Only available in request contexts, otherwise raises
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### 💬 Copilot
+
+The root cause is clear: in `copy()`, the session is intentionally excluded (line 452-455), so the copied context reloads a fresh session from the request cookie, losing any in-memory modifications made during the current request.
+
+The fix is to pass the current session to the copy:
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py
+
+```
+File /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo/src/flask/ctx.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 24s</sub>
+
+### ✅ `bash`
+
+**Run the failing tests**
+
+$ docker exec bugbash-97e7168e bash -c "cd /repo && python3 -m pytest tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying_api -xvs 2>&1"
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 2 items
+
+tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying PASSED
+tests/test_reqctx.py::TestGreenletContextCopying::test_greenlet_context_copying_api PASSED
+
+============================== 2 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me also run the broader test suite to make sure nothing is broken:
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-97e7168e bash -c "cd /repo && python3 -m pytest tests/ -x --tb=short -q 2>&1 | tail -20"
+
+<details>
+<summary>9 lines</summary>
+
+```
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+............................................................s........... [ 58%]
+........................................................................ [ 73%]
+........................................................................ [ 87%]
+............................................................             [100%]
+491 passed, 1 skipped in 2.24s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### 💬 Copilot
+
+All 491 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-flask-context_copy_isolation-api_contract-a72dd478_claude-sonnet-4.6_nnwnjw_c/repo && git diff
+
+<details>
+<summary>26 lines</summary>
+
+```diff
+diff --git a/src/flask/ctx.py b/src/flask/ctx.py
+index 058f8e7..0ff180b 100644
+--- a/src/flask/ctx.py
++++ b/src/flask/ctx.py
+@@ -438,20 +438,15 @@ class AppContext:
+         return time.monotonic() - self._pushed_at
+ 
+     def copy(self) -> te.Self:
+-        """Create a new context with the same request as this context. The
+-        session is not shared; it will be reloaded when the new context is
+-        pushed to avoid race conditions in concurrent tasks. See
+-        :func:`.copy_current_request_context`.
+-
+-        .. versionchanged:: 3.2
+-            The session is no longer shared between original and copy. Each
+-            copy reloads the session independently for thread safety.
++        """Create a new context with the same request and session as this
++        context. See :func:`.copy_current_request_context`.
+ 
+         .. versionadded:: 0.10
+         """
+         return self.__class__(
+             self.app,
+             request=self._request,
++            session=self._session,
+         )
+ 
+     @property
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 44s</sub>
+
+### 💬 Copilot
+
+**Root Cause:** In `AppContext.copy()`, the `session=self._session` argument was omitted (a Flask 3.2 change). This caused `copy_current_request_context` to spawn background tasks with a fresh context that reloaded the session from the original request cookie — losing any in-memory session modifications made during the current request.
+
+**Fix:** Pass `session=self._session` in `copy()` so the copied context inherits the current (potentially modified) session object.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

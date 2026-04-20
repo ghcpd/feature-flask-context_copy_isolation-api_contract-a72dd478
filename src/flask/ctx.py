@@ -439,19 +439,24 @@ class AppContext:
 
     def copy(self) -> te.Self:
         """Create a new context with the same request as this context. The
-        session is not shared; it will be reloaded when the new context is
-        pushed to avoid race conditions in concurrent tasks. See
+        session is copied as an independent snapshot so that in-memory changes
+        made before the copy are preserved, while further modifications in
+        either context do not affect the other. See
         :func:`.copy_current_request_context`.
 
         .. versionchanged:: 3.2
-            The session is no longer shared between original and copy. Each
-            copy reloads the session independently for thread safety.
+            The session is copied as an independent snapshot rather than shared
+            or reloaded, preserving in-memory modifications for thread safety.
 
         .. versionadded:: 0.10
         """
+        session = None
+        if self._session is not None:
+            session = type(self._session)(dict(self._session))
         return self.__class__(
             self.app,
             request=self._request,
+            session=session,
         )
 
     @property

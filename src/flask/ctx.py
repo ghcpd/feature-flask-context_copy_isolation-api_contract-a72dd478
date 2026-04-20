@@ -438,20 +438,15 @@ class AppContext:
         return time.monotonic() - self._pushed_at
 
     def copy(self) -> te.Self:
-        """Create a new context with the same request as this context. The
-        session is not shared; it will be reloaded when the new context is
-        pushed to avoid race conditions in concurrent tasks. See
-        :func:`.copy_current_request_context`.
-
-        .. versionchanged:: 3.2
-            The session is no longer shared between original and copy. Each
-            copy reloads the session independently for thread safety.
+        """Create a new context with the same request and session as this
+        context. See :func:`.copy_current_request_context`.
 
         .. versionadded:: 0.10
         """
         return self.__class__(
             self.app,
             request=self._request,
+            session=self._session,
         )
 
     @property
